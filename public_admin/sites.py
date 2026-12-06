@@ -82,16 +82,18 @@ class PublicAdminSite(AdminSite):
 
     @staticmethod
     def valid_url(url: URLResolver | URLPattern) -> bool:
-        """This method removes URLs based on their path."""
+        """This method removes URLs based on their path. It compares whole path
+        segments, so models such as `Author` or `Address` keep their URLs."""
         forbidden = (
             "auth",
             "login",
             "logout",
-            "password",
+            "password_change",
             "add",
             "delete",
         )
-        return all(label not in url.pattern.regex.pattern for label in forbidden)
+        segments = url.pattern.regex.pattern.lstrip("^").split("/")
+        return all(segment not in forbidden for segment in segments)
 
     @property
     def urls(self) -> tuple[list[URLResolver | URLPattern], Literal["admin"], str]:
